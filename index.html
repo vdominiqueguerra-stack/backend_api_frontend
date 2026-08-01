@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Clientes</title>
+</head>
+<body>
+  <h1>Listado de clientes</h1>
+  <button id="listar">Listar clientes</button>
+  <ul id="lista"></ul>
+  <h2>Agregar cliente</h2>
+  <form id="form">
+    <input name="nombre" placeholder="Nombre" required />
+    <input name="email" placeholder="Email" type="email" required />
+    <button type="submit">Agregar</button>
+  </form>
+  <script>
+  const API = 'http://localhost:3000/clientes';
+
+  document.getElementById('listar').onclick = async () => {
+    const respuesta = await fetch(API);
+    const clientes = await respuesta.json();
+
+    const ul = document.getElementById('lista');
+    ul.innerHTML = '';
+    clientes.forEach((c) => {
+      const li = document.createElement('li');
+      li.textContent = c.nombre + ' — ' + c.email;
+      ul.appendChild(li);
+    });
+  };
+document.getElementById('form').onsubmit = async (evento) => {
+    evento.preventDefault();
+
+    const datosForm = new FormData(evento.target);
+    const nuevoCliente = {
+      nombre: datosForm.get('nombre'),
+      email: datosForm.get('email')
+    };
+
+    const respuesta = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(nuevoCliente)
+    });
+
+    if (respuesta.ok) {
+      alert('Cliente creado');
+      evento.target.reset();
+    } else {
+      alert('Hubo un error al crear el cliente');
+    }
+  };
+</script>
+</body>
+</html>
